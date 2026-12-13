@@ -321,6 +321,23 @@ class BillingTest extends DBTestCase
         $this->assertEquals(650, $graph['ave_data'][0]);
     }
 
+    public function testDailyBandwidthGraphPadsThroughTheLastBillingDay(): void
+    {
+        $bill = Bill::factory()->create();
+        $from = strtotime('2026-01-01 00:00:00');
+        $to = strtotime('2026-01-31 23:59:59');
+        $this->addSample($bill, $from + 300, 300, 100, 200);
+
+        $graph = Billing::getBandwidthGraphData($bill->bill_id, null, $from, $to, 'day');
+
+        $this->assertNotNull($graph);
+        $this->assertCount(31, $graph['ticklabels']);
+        $this->assertCount(31, $graph['tot_data']);
+        $this->assertSame('', $graph['ticklabels'][30]);
+        $this->assertSame(0, $graph['tot_data'][30]);
+        $this->assertEquals(300, $graph['ave_data'][0]);
+    }
+
     public function testBandwidthGraphDataByHour(): void
     {
         $bill = Bill::factory()->create();

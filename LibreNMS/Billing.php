@@ -519,8 +519,10 @@ class Billing
 
             $ave_count = count($tot_data);
 
-            // Add empty items for the days not yet passed
-            $days = (date('j', $to - $from) - $ave_count - 1);
+            // Pad through the final calendar day, up to one billing month.
+            $firstDay = new DateTime(date('Y-m-d', $from));
+            $lastDay = new DateTime(date('Y-m-d', $to));
+            $days = min(31, (int) $firstDay->diff($lastDay)->format('%r%a') + 1) - $ave_count;
             for ($x = 0; $x < $days; $x++) {
                 array_push($ticklabels, '');
                 array_push($in_data, 0);
