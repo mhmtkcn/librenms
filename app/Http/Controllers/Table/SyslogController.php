@@ -42,6 +42,7 @@ class SyslogController extends TableController
     public function rules(): array
     {
         return [
+            'rowCount' => 'integer|min:1|max:250',
             'device' => 'nullable|int',
             'device_group' => 'nullable|int',
             'program' => 'nullable|string',

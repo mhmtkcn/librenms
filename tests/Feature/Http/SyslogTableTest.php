@@ -17,6 +17,39 @@ final class SyslogTableTest extends TestCase
 {
     use DatabaseTransactions;
 
+    public function testRejectsUnboundedAndOversizedPages(): void
+    {
+        Role::findOrCreate('admin');
+        $admin = User::factory()->create(['enabled' => 1])->assignRole('admin');
+
+        foreach ([-1, 0, 251] as $rowCount) {
+            $this->actingAs($admin)->postJson(route('table.syslog'), [
+                'current' => 1,
+                'rowCount' => $rowCount,
+            ])->assertUnprocessable()->assertJsonValidationErrors('rowCount');
+        }
+    }
+
+    public function testBoundedPagesRetainTotalAndNavigation(): void
+    {
+        Role::findOrCreate('admin');
+        $admin = User::factory()->create(['enabled' => 1])->assignRole('admin');
+        $device = Device::factory()->create();
+        Syslog::factory()->count(3)->create(['device_id' => $device->device_id, 'facility' => 'local0']);
+
+        $this->actingAs($admin)->postJson(route('table.syslog'), [
+            'current' => 2,
+            'rowCount' => 2,
+            'device' => $device->device_id,
+        ])->assertOk()->assertJsonPath('current', 2)->assertJsonPath('total', 3)->assertJsonCount(1, 'rows');
+
+        $this->actingAs($admin)->postJson(route('table.syslog'), [
+            'current' => 1,
+            'rowCount' => 250,
+            'device' => $device->device_id,
+        ])->assertOk()->assertJsonPath('total', 3)->assertJsonCount(3, 'rows');
+    }
+
     public function testFiltersByRelativeAndAbsoluteDates(): void
     {
         Role::findOrCreate('admin');

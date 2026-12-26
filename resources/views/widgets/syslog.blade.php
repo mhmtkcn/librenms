@@ -19,7 +19,7 @@
     (function () {
         var grid = $("#syslog-{{ $id }}").bootgrid({
             ajax: true,
-            rowCount: [50, 100, 250, -1],
+            rowCount: [50, 100, 250],
             navigation: @json(! $hidenavigation),
             post: function ()
             {
