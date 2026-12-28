@@ -17,6 +17,26 @@ final class SyslogTableTest extends TestCase
 {
     use DatabaseTransactions;
 
+    public function testLimitsPageSize(): void
+    {
+        Role::findOrCreate('admin');
+        $admin = User::factory()->create(['enabled' => 1])->assignRole('admin');
+        $device = Device::factory()->create();
+        Syslog::factory()->count(251)->create(['device_id' => $device->device_id]);
+
+        $post = fn (array $pagination) => $this->actingAs($admin)->postJson(route('table.syslog'), $pagination + [
+            'device' => $device->device_id,
+        ]);
+
+        foreach ([-1, 0, 251, 100000] as $rowCount) {
+            $post(['rowCount' => $rowCount])->assertUnprocessable()->assertJsonValidationErrors('rowCount');
+        }
+
+        $post([])->assertOk()->assertJsonCount(25, 'rows')->assertJsonPath('total', 251);
+        $post(['rowCount' => 250, 'current' => 1])->assertOk()->assertJsonCount(250, 'rows')->assertJsonPath('total', 251);
+        $post(['rowCount' => 250, 'current' => 2])->assertOk()->assertJsonCount(1, 'rows')->assertJsonPath('total', 251);
+    }
+
     public function testFiltersByRelativeAndAbsoluteDates(): void
     {
         Role::findOrCreate('admin');

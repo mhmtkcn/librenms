@@ -42,7 +42,7 @@
 
         const grid = $("#syslog").bootgrid({
             ajax: true,
-            rowCount: [50, 100, 250, -1],
+            rowCount: [50, 100, 250],
             templates: {
                 header: "<div id=\"@{{ctx.id}}\" class=\"@{{css.header}}\"><div class=\"syslog-actionbar tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2\"><div class=\"syslog-filter\"></div><div class=\"tw:flex tw:items-center tw:gap-2\"><div class=\"syslog-range\"></div><p class=\"@{{css.actions}}\"></p></div></div></div>",
                 search: "" // replaced by the filter bar
